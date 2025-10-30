@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Franco Arabe TA-HA Gadga — Gestion</title>
+
+  <!-- Fonts & icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Librairies -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+   :root{
+  --primary:#0d6efd;
+  --accent:#2e7d32;
+  --gold:#d4af37;
+  --bg:#e8f0ff;
+  --card-bg:#ffffff;
+  --muted:#4a4a4a;
+  --danger:#d32f2f;
+  --radius:12px;
+}
+
+body{
+  margin:0;
+  font-family:Montserrat,system-ui,Arial,sans-serif;
+  background: var(--bg);
+  color:#123;
+  padding:24px;
+  min-height:100vh;
+}
+header.marquee{
+  background:linear-gradient(90deg,var(--accent),var(--primary));
+  color:white;padding:10px 18px;border-radius:10px;
+  display:flex;align-items:center;gap:12px;justify-content:center;
+  box-shadow:0 6px 18px rgba(13,110,253,0.08);margin-bottom:18px;font-weight:700;
+}
+.container{max-width:1100px;margin:0 auto;}
+#login-page{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(13,110,253,0.9),rgba(46,125,50,0.85));
+  z-index:9999;
+}
+.login-card{
+  width:420px;background:rgba(255,255,255,0.1);padding:28px;border-radius:16px;
+  box-shadow:0 20px 50px rgba(2,6,23,0.35);text-align:center;backdrop-filter:blur(8px);
+}
+.login-card img{width:110px;margin:0 auto 12px;display:block;border-radius:10px;}
+.login-card h2{margin:6px 0 14px;color:#fff;}
+.login-card input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #e6eefc;margin-bottom:12px;}
+.login-card button{width:100%;padding:12px;border-radius:10px;border:none;background:var(--primary);color:white;font-weight:700;cursor:pointer;}
+.login-error{color:#fff3f3;display:none;margin-top:10px;}
+
+#app{display:none;background:var(--card-bg);border-radius:var(--radius);
+  padding:26px;box-shadow:0 12px 40px rgba(2,6,23,0.08);}
+.top-row{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;}
+.brand{display:flex;gap:14px;align-items:center;}
+.brand img{width:84px;height:auto;border-radius:8px;box-shadow:0 6px 18px rgba(46,125,50,0.08);}
+.brand h1{font-size:20px;margin:0;color:var(--accent)}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.controls button{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700;display:inline-flex;gap:8px;align-items:center;}
+#logout{background:var(--primary);color:white;}
+.small{background:#fff;border:1px solid #e6eefc;color:var(--muted);padding:9px 12px;font-weight:600;}
+.btn-export{background:var(--gold);color:#1a1a1a;}
+
+.navbar{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:18px;
+}
+.navbar button{
+  padding:10px 16px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+  background:#fff;
+  border:1px solid #e6eefc;
+  color:var(--muted);
+}
+.navbar button.active{
+  background:linear-gradient(90deg,var(--accent),#1b5e20);
+  color:white;
+}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;}
+.grid .full{grid-column:1 / -1;}
+label{font-weight:700;color:var(--muted);font-size:0.95rem;display:block;margin-bottom:6px;}
+input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e6eefc;font-size:0.95rem;}
+.actions-row{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;}
+.primary{background:linear-gradient(90deg,var(--accent),#1b5e20);color:white;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;}
+.muted{background:#fff;border:1px solid #e6eefc;color:var(--muted);padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;}
+.summary{display:flex;gap:18px;align-items:center;justify-content:space-between;margin-top:18px;flex-wrap:wrap;}
+.total-card{background:linear-gradient(180deg,rgba(210,175,55,0.12),rgba(210,175,55,0.04));border-radius:12px;padding:12px 16px;min-width:220px;text-align:right;}
+.total-card h3{margin:0;color:var(--muted);font-size:0.85rem;font-weight:700;}
+.total-card p{margin:6px 0 0;font-size:1.3rem;font-weight:800;color:var(--accent);}
+table{width:100%;border-collapse:collapse;margin-top:16px;}
+thead th{padding:12px;background:linear-gradient(90deg,var(--accent),var(--primary));color:white;font-weight:700;}
+tbody td{padding:12px;border-bottom:1px solid #f1f5f9;}
+.actions-td button{margin-right:8px;padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700;}
+.btn-delete{background:var(--danger);color:white;}
+.btn-print{background:var(--gold);color:#000;}
+.rtl{direction:rtl;text-align:right;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="marquee">🌿 FRANCO ARABE TA-HA GADGA — APPLICATION DE GESTION 🌿</header>
+
+    <!-- LOGIN -->
+    <div id="login-page">
+      <div class="login-card">
+        <img src="taha.jpg" alt="Logo TA-HA">
+        <h2>Accès Sécurisé</h2>
+        <input id="password" type="password" placeholder="Mot de passe" />
+        <button id="login-btn">Entrer</button>
+        <div class="login-error" id="login-error">Mot de passe incorrect</div>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <main id="app">
+      <div class="top-row">
+        <div class="brand">
+          <img src="taha.jpg" alt="logo">
+          <div>
+            <h1>FRANCO ARABE TA-HA GADGA</h1>
+            <div style="color:var(--muted);font-size:0.9rem">Gestion des paiements et dons</div>
+          </div>
+        </div>
+        <div class="controls"><button id="logout">🚪 Déconnexion</button></div>
+      </div>
+
+      <div class="navbar">
+        <button id="tab-paiements" class="active">💰 Paiements</button>
+        <button id="tab-dons">🎁 Dons & Soutiens</button>
+      </div>
+
+      <!-- Paiements -->
+      <section id="paiements-section">
+        <div class="controls"><button id="btn-export" class="small btn-export">📤 Exporter PDF</button></div>
+
+        <div class="grid">
+          <div><label>Nom de l'élève</label><input id="nom-eleve"></div>
+          <div><label>Classe</label><input id="classe"></div>
+          <div><label>Motif</label><select id="motif"><option>Inscription</option><option>Mensualité</option><option>Autre</option></select></div>
+          <div><label>Type</label><select id="type-transaction"><option value="entree">Entrée</option><option value="sortie">Sortie</option></select></div>
+          <div><label>Montant (CFA)</label><input id="montant" type="number"></div>
+          <div><label>Date</label><input id="date-input" type="date"></div>
+          <div class="full"><div class="actions-row"><button id="ajouter" class="primary">➕ Ajouter</button><button id="btn-actualiser" class="muted">🔄 Actualiser</button></div></div>
+        </div>
+
+        <div class="summary">
+          <div class="total-card"><h3>Total entrées</h3><p id="total-entrees">0 CFA</p></div>
+          <div class="total-card"><h3>Total sorties</h3><p id="total-sorties">0 CFA</p></div>
+          <div class="total-card"><h3>Bilan (incl. dons)</h3><p id="total-bilan">0 CFA</p></div>
+        </div>
+
+        <table id="factures-table">
+          <thead><tr><th>#</th><th>Date</th><th>Nom</th><th>Classe</th><th>Motif</th><th>Type</th><th>Montant</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- Dons -->
+      <section id="dons-section" style="display:none;">
+        <div class="controls"><button id="btn-export-dons" class="small btn-export">📤 Exporter PDF</button></div>
+
+        <div class="grid">
+          <div><label>Nom</label><input id="don-nom"></div>
+          <div><label>Prénom</label><input id="don-prenom"></div>
+          <div><label>Nature du don</label><input id="don-nature"></div>
+          <div><label>Montant (CFA)</label><input id="don-montant" type="number"></div>
+          <div><label>Date</label><input id="don-date" type="date"></div>
+          <div class="full"><div class="actions-row"><button id="ajouter-don" class="primary">➕ Ajouter</button></div></div>
+        </div>
+
+        <div class="summary">
+          <div class="total-card"><h3>Total Dons</h3><p id="total-dons">0 CFA</p></div>
+        </div>
+
+        <table id="dons-table">
+          <thead><tr><th>#</th><th>Date</th><th>Nom</th><th>Prénom</th><th>Nature</th><th>Montant</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <footer><p>By Chifai-Tech / Khalil SARR</p></footer>
+
+  <script>
+  const PASSWORD="1234";
+  const STORAGE_PAIEMENTS="factures_taha", STORAGE_DONS="dons_taha";
+  let factures=[], dons=[];
+  const loginPage=document.getElementById("login-page"),appEl=document.getElementById("app");
+  const tabPaiements=document.getElementById("tab-paiements"),tabDons=document.getElementById("tab-dons");
+  const paiementsSection=document.getElementById("paiements-section"),donsSection=document.getElementById("dons-section");
+  const tbody=document.querySelector("#factures-table tbody"),tbodyDons=document.querySelector("#dons-table tbody");
+  const totalEntrees=document.getElementById("total-entrees"),totalSorties=document.getElementById("total-sorties"),totalBilan=document.getElementById("total-bilan"),totalDons=document.getElementById("total-dons");
+
+  function savePaiements(){localStorage.setItem(STORAGE_PAIEMENTS,JSON.stringify(factures));}
+  function saveDons(){localStorage.setItem(STORAGE_DONS,JSON.stringify(dons));}
+  function loadAll(){
+    factures=JSON.parse(localStorage.getItem(STORAGE_PAIEMENTS)||"[]");
+    dons=JSON.parse(localStorage.getItem(STORAGE_DONS)||"[]");
+  }
+
+  function renderPaiements(){
+    tbody.innerHTML="";
+    let e=0,s=0;
+    factures.forEach((f,i)=>{
+      tbody.innerHTML+=`<tr><td>${i+1}</td><td>${f.date}</td><td>${f.nom}</td><td>${f.classe}</td><td>${f.motif}</td><td>${f.type}</td><td>${(+f.montant).toLocaleString()}</td><td><button class='btn-print' onclick='printRec(${i})'>🖨️</button><button class='btn-delete' onclick='delP(${i})'>❌</button></td></tr>`;
+      if(f.type==="entree")e+=+f.montant; else s+=+f.montant;
+    });
+    const totalDon = dons.reduce((sum,d)=>sum+Number(d.montant||0),0);
+    totalEntrees.textContent=e.toLocaleString()+" CFA";
+    totalSorties.textContent=s.toLocaleString()+" CFA";
+    totalBilan.textContent=(e - s + totalDon).toLocaleString()+" CFA";
+  }
+
+  function renderDons(){
+    tbodyDons.innerHTML="";
+    let t=0;
+    dons.forEach((d,i)=>{
+      tbodyDons.innerHTML+=`<tr><td>${i+1}</td><td>${d.date}</td><td>${d.nom}</td><td>${d.prenom}</td><td>${d.nature}</td><td>${(+d.montant).toLocaleString()}</td><td><button class='btn-print' onclick='printDon(${i})'>🖨️</button><button class='btn-delete' onclick='delD(${i})'>❌</button></td></tr>`;
+      t+=+d.montant;
+    });
+    totalDons.textContent=t.toLocaleString()+" CFA";
+    renderPaiements(); // Met à jour le bilan combiné
+  }
+
+  function delP(i){factures.splice(i,1);savePaiements();renderPaiements();}
+  function delD(i){dons.splice(i,1);saveDons();renderDons();}
+
+  function printRec(i){
+    const {jsPDF}=window.jspdf;
+    const f=factures[i];
+    const doc=new jsPDF();
+    doc.text("Reçu Paiement",20,20);
+    doc.text(`Nom: ${f.nom}`,20,40);
+    doc.text(`Classe: ${f.classe}`,20,60);
+    doc.text(`Montant: ${f.montant} CFA`,20,80);
+    doc.save(`reçu_${f.nom}.pdf`);
+  }
+
+  function printDon(i){
+    const {jsPDF}=window.jspdf;
+    const d=dons[i];
+    const doc=new jsPDF();
+    doc.text("Reçu de Don",20,20);
+    doc.text(`Nom: ${d.nom} ${d.prenom}`,20,40);
+    doc.text(`Nature: ${d.nature}`,20,60);
+    doc.text(`Montant: ${d.montant} CFA`,20,80);
+    doc.text(`Date: ${d.date}`,20,100);
+    doc.save(`don_${d.nom}.pdf`);
+  }
+
+  document.getElementById("ajouter").onclick=()=>{
+    const nom=document.getElementById("nom-eleve").value.trim();
+    const classe=document.getElementById("classe").value.trim();
+    const motif=document.getElementById("motif").value;
+    const type=document.getElementById("type-transaction").value;
+    const montant=document.getElementById("montant").value;
+    const date=document.getElementById("date-input").value||new Date().toLocaleDateString();
+    if(!nom||!classe||!montant)return alert("Remplissez tous les champs");
+    factures.push({nom,classe,motif,type,montant,date});
+    savePaiements();renderPaiements();
+  };
+
+  document.getElementById("ajouter-don").onclick=()=>{
+    const nom=document.getElementById("don-nom").value.trim();
+    const prenom=document.getElementById("don-prenom").value.trim();
+    const nature=document.getElementById("don-nature").value.trim();
+    const montant=document.getElementById("don-montant").value;
+    const date=document.getElementById("don-date").value||new Date().toLocaleDateString();
+    if(!nom||!prenom||!montant||!nature)return alert("Remplissez tous les champs");
+    dons.push({nom,prenom,nature,montant,date});
+    saveDons();renderDons();
+  };
+
+  tabPaiements.onclick=()=>{tabPaiements.classList.add("active");tabDons.classList.remove("active");paiementsSection.style.display="block";donsSection.style.display="none";};
+  tabDons.onclick=()=>{tabDons.classList.add("active");tabPaiements.classList.remove("active");paiementsSection.style.display="none";donsSection.style.display="block";};
+
+  document.getElementById("login-btn").onclick=()=>{
+    if(document.getElementById("password").value===PASSWORD){
+      loginPage.style.display="none";appEl.style.display="block";
+      loadAll();renderPaiements();renderDons();
+    }else document.getElementById("login-error").style.display="block";
+  };
+  document.getElementById("logout").onclick=()=>{appEl.style.display="none";loginPage.style.display="flex";};
+  </script>
+</body>
+</html>
